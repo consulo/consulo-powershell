@@ -9,21 +9,18 @@ module consulo.powershell.core {
     requires consulo.code.editor.api;
     requires consulo.color.scheme.api;
     requires consulo.component.api;
-    requires consulo.configurable.api;
     requires consulo.document.api;
     requires consulo.language.api;
     requires consulo.language.inject.advanced.api;
     requires consulo.language.impl;
     requires consulo.language.editor.api;
     requires consulo.language.code.style.api;
-    requires consulo.language.code.style.ui.api;
     requires consulo.localize.api;
     requires consulo.logging.api;
     requires consulo.navigation.api;
     requires consulo.project.api;
     requires consulo.ui.api;
     requires consulo.ui.ex.api;
-    requires consulo.ui.ex.awt.api;
     requires consulo.util.collection;
     requires consulo.util.dataholder;
     requires consulo.util.lang;
@@ -59,8 +56,6 @@ module consulo.powershell.core {
     exports com.intellij.plugin.powershell.psi.types;
     exports com.intellij.plugin.powershell.psi.types.impl;
 
-    opens com.intellij.plugin.powershell.ide.editor.formatting to
-            consulo.util.xml.serializer;
     opens com.intellij.plugin.powershell.ide.injection to
             consulo.language.inject.advanced.api,
             consulo.language.inject.advanced.impl;

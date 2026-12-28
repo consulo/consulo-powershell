@@ -62,46 +62,24 @@ ui.label:
     text: "Label"
 ui.sub.expression.parentheses:
     text: "Sub-expression parentheses"
-ui.within:
-    text: "Within"
 ui.data.left.brace:
-    text: "''data'' left brace"
-ui.before.left.brace:
-    text: "Before left brace"
+    text: "'data' left brace"
 ui.trap.left.brace:
-    text: "''trap'' left brace"
+    text: "'trap' left brace"
 ui.before.colon:
     text: "Before colon"
-ui.other:
-    text: "Other"
 ui.after.colon:
     text: "After colon"
 ui.simple.hash.literals.in.one.line:
     text: "Simple hash literals in one line"
-ui.keep.when.reformatting:
-    text: "Keep when reformatting"
 ui.catch.type.list:
     text: "Catch type list"
-ui.do.not.wrap:
-    text: "Do not wrap"
-ui.wrap.if.long:
-    text: "Wrap if long"
-ui.wrap.always:
-    text: "Wrap always"
-ui.chop.down.if.long:
-    text: "Chop down if long"
-ui.align.when.multiline:
-    text: "Align when multiline"
 ui.attribute.arguments:
     text: "Attribute arguments"
 ui.pipeline:
     text: "Pipeline"
 ui.block.parameters:
     text: "Block parameters"
-ui.new.line.after:
-    text: "New line after ''(''"
-ui.place.on.new.line:
-    text: "Place '')'' on new line"
 ui.declaration:
     text: "Declaration"
 ui.write.object.value.to.standard.output:

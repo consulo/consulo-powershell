@@ -52,6 +52,8 @@ import consulo.language.ast.ASTNode;
 import consulo.language.ast.IElementType;
 import consulo.language.codeStyle.CommonCodeStyleSettings;
 import consulo.language.codeStyle.Spacing;
+import consulo.language.codeStyle.WrapType;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.psi.PsiElement;
 
 import org.jspecify.annotations.Nullable;
@@ -60,9 +62,9 @@ final class PowerShellSpacingProcessor {
 
     private final CommonCodeStyleSettings myCommon;
 
-    private final PowerShellCodeStyleSettings myCustom;
+    private final CodeStyleValues myCustom;
 
-    PowerShellSpacingProcessor(CommonCodeStyleSettings common, PowerShellCodeStyleSettings custom) {
+    PowerShellSpacingProcessor(CommonCodeStyleSettings common, CodeStyleValues custom) {
         myCommon = common;
         myCustom = custom;
     }
@@ -114,7 +116,7 @@ final class PowerShellSpacingProcessor {
                                                             brace)
                                                     ? myCommon.KEEP_SIMPLE_LAMBDAS_IN_ONE_LINE
                                                     : PSFormattingUtils.isHashLiteralContext(brace)
-                                                            ? myCustom.KEEP_SIMPLE_HASH_LITERAL_IN_ONE_LINE
+                                                            ? myCustom.get(PowerShellCodeStyle.KEEP_SIMPLE_HASH_LITERAL_IN_ONE_LINE)
                                                             : myCommon.KEEP_SIMPLE_BLOCKS_IN_ONE_LINE);
             return spacing(myCommon.SPACE_WITHIN_BRACES, !keep);
         }
@@ -151,19 +153,20 @@ final class PowerShellSpacingProcessor {
             if (PSFormattingUtils.isParameterClauseContext(paren)
                     || PSFormattingUtils.isBlockParameterClauseContext(paren)) {
                 boolean method = PSFormattingUtils.isParameterClauseContext(paren);
-                int wrap =
+                boolean wrap =
                         method
-                                ? myCommon.METHOD_PARAMETERS_WRAP
-                                : myCustom.BLOCK_PARAMETER_CLAUSE_WRAP;
+                                ? myCommon.METHOD_PARAMETERS_WRAP != DO_NOT_WRAP
+                                : myCustom.get(PowerShellCodeStyle.BLOCK_PARAMETER_CLAUSE_WRAP)
+                                        != WrapType.NONE;
                 boolean left =
                         method
                                 ? myCommon.METHOD_PARAMETERS_LPAREN_ON_NEXT_LINE
-                                : myCustom.BLOCK_PARAMETERS_LPAREN_ON_NEXT_LINE;
+                                : myCustom.get(PowerShellCodeStyle.BLOCK_PARAMETERS_LPAREN_ON_NEXT_LINE);
                 boolean right =
                         method
                                 ? myCommon.METHOD_PARAMETERS_RPAREN_ON_NEXT_LINE
-                                : myCustom.BLOCK_PARAMETERS_RPAREN_ON_NEXT_LINE;
-                boolean newline = wrap != DO_NOT_WRAP && (opening ? left || empty && right : right);
+                                : myCustom.get(PowerShellCodeStyle.BLOCK_PARAMETERS_RPAREN_ON_NEXT_LINE);
+                boolean newline = wrap && (opening ? left || empty && right : right);
                 return spacing(
                         empty
                                 ? myCommon.SPACE_WITHIN_EMPTY_METHOD_PARENTHESES
@@ -193,7 +196,7 @@ final class PowerShellSpacingProcessor {
                 return simple(myCommon.SPACE_WITHIN_PARENTHESES);
             }
             if (PSFormattingUtils.isSubExpressionContext(paren)) {
-                return simple(myCustom.SPACE_WITHIN_SUB_EXPRESSION_PARENTHESES);
+                return simple(myCustom.get(PowerShellCodeStyle.SPACE_WITHIN_SUB_EXPRESSION_PARENTHESES));
             }
             if (PSFormattingUtils.parentType(paren) == ATTRIBUTE) {
                 return simple(myCommon.SPACE_WITHIN_ANNOTATION_PARENTHESES);
@@ -297,10 +300,10 @@ final class PowerShellSpacingProcessor {
                 space = myCommon.SPACE_BEFORE_FINALLY_LBRACE;
             }
             else if (PSFormattingUtils.isDataStatementContext(b)) {
-                space = myCustom.SPACE_BEFORE_DATA_LBRACE;
+                space = myCustom.get(PowerShellCodeStyle.SPACE_BEFORE_DATA_LBRACE);
             }
             else if (PSFormattingUtils.isTrapStatementContext(b)) {
-                space = myCustom.SPACE_BEFORE_TRAP_LBRACE;
+                space = myCustom.get(PowerShellCodeStyle.SPACE_BEFORE_TRAP_LBRACE);
             }
             else if (PSFormattingUtils.isScriptBlockExpressionContext(b)) {
                 return braceSpacing(0, Integer.MAX_VALUE, style, null);
@@ -346,12 +349,12 @@ final class PowerShellSpacingProcessor {
         }
         if (x == COLON) {
             return PSFormattingUtils.canAddSpaceBefore(b)
-                    ? simple(myCustom.SPACE_AFTER_COLON)
+                    ? simple(myCustom.get(PowerShellCodeStyle.SPACE_AFTER_COLON))
                     : null;
         }
         if (y == COLON) {
             return PSFormattingUtils.canAddSpaceBefore(b)
-                    ? simple(myCustom.SPACE_BEFORE_COLON)
+                    ? simple(myCustom.get(PowerShellCodeStyle.SPACE_BEFORE_COLON))
                     : null;
         }
         if (x == SEMI) {

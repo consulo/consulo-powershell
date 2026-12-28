@@ -38,6 +38,7 @@ import consulo.language.codeStyle.Indent;
 import consulo.language.codeStyle.Spacing;
 import consulo.language.codeStyle.Wrap;
 import consulo.language.codeStyle.WrappingUtil;
+import consulo.language.codeStyle.property.CodeStyleValues;
 import consulo.language.codeStyle.template.BlockWithParent;
 import consulo.language.psi.PsiFile;
 
@@ -53,7 +54,7 @@ final class PowerShellBlockImpl extends AbstractBlock implements PowerShellCodeB
 
     private final CommonCodeStyleSettings myCommon;
 
-    private final PowerShellCodeStyleSettings myCustom;
+    private final CodeStyleValues myCustom;
 
     private final PowerShellSpacingProcessor mySpacing;
 
@@ -73,7 +74,7 @@ final class PowerShellBlockImpl extends AbstractBlock implements PowerShellCodeB
         mySettings = settings;
         myIndent = indent;
         myCommon = settings.getCommonSettings(PowerShellLanguage.INSTANCE);
-        myCustom = settings.getCustomSettings(PowerShellCodeStyleSettings.class);
+        myCustom = settings.getValues(PowerShellLanguage.INSTANCE);
         mySpacing = new PowerShellSpacingProcessor(myCommon, myCustom);
     }
 
@@ -180,17 +181,17 @@ final class PowerShellBlockImpl extends AbstractBlock implements PowerShellCodeB
                 || PSFormattingUtils.isFunctionParameter(node)
                         && myCommon.ALIGN_MULTILINE_PARAMETERS
                 || PSFormattingUtils.isBlockParameter(node)
-                        && myCustom.ALIGN_MULTILINE_BLOCK_PARAMETERS
+                        && myCustom.get(PowerShellCodeStyle.ALIGN_MULTILINE_BLOCK_PARAMETERS)
                 || PSFormattingUtils.isBinaryExpressionContext(node)
                         && node.getPsi() instanceof PowerShellExpression
                         && myCommon.ALIGN_MULTILINE_BINARY_OPERATION
                 || PSFormattingUtils.isTypeLiteral(node)
                         && PSFormattingUtils.isCatchClauseContext(node)
-                        && myCustom.ALIGN_MULTILINE_CATCH_TYPE_LIST
+                        && myCustom.get(PowerShellCodeStyle.ALIGN_MULTILINE_CATCH_TYPE_LIST)
                 || PSFormattingUtils.isAttributeArgument(node)
-                        && myCustom.ALIGN_MULTILINE_ATTRIBUTE_ARGUMENT
+                        && myCustom.get(PowerShellCodeStyle.ALIGN_MULTILINE_ATTRIBUTE_ARGUMENT)
                 || PSFormattingUtils.isPipelineContext(node)
-                        && myCustom.ALIGN_MULTILINE_PIPELINE_STATEMENT) {
+                        && myCustom.get(PowerShellCodeStyle.ALIGN_MULTILINE_PIPELINE_STATEMENT)) {
             return myBaseAlignment;
         }
         if (PSFormattingUtils.type(myNode) == PARENTHESIZED_ARGUMENT_LIST
@@ -259,7 +260,8 @@ final class PowerShellBlockImpl extends AbstractBlock implements PowerShellCodeB
             int value =
                     PSFormattingUtils.isFunctionParameter(node)
                             ? myCommon.METHOD_PARAMETERS_WRAP
-                            : myCustom.BLOCK_PARAMETER_CLAUSE_WRAP;
+                            : myCustom.get(PowerShellCodeStyle.BLOCK_PARAMETER_CLAUSE_WRAP)
+                                    .getLegacyRepresentation();
             if (first && PSFormattingUtils.isAttribute(node)) {
                 Wrap attributeWrap = createWrap(myCommon.PARAMETER_ANNOTATION_WRAP, true);
                 return myCommon.PARAMETER_ANNOTATION_WRAP == WRAP_ALWAYS
@@ -303,18 +305,18 @@ final class PowerShellBlockImpl extends AbstractBlock implements PowerShellCodeB
                 return createWrap(myCommon.PARAMETER_ANNOTATION_WRAP, true);
             }
             if (PSFormattingUtils.isBlockParameterClauseContext(node)) {
-                return createWrap(myCustom.BLOCK_PARAMETER_CLAUSE_WRAP, true);
+                return Wrap.createWrap(myCustom.get(PowerShellCodeStyle.BLOCK_PARAMETER_CLAUSE_WRAP), true);
             }
         }
         if (PSFormattingUtils.isTypeLiteral(node) && PSFormattingUtils.isCatchClauseContext(node)) {
-            return createWrap(myCustom.CATCH_TYPE_LIST_WRAP, true);
+            return Wrap.createWrap(myCustom.get(PowerShellCodeStyle.CATCH_TYPE_LIST_WRAP), true);
         }
         if (PSFormattingUtils.isAttributeArgument(node)
                 && PSFormattingUtils.type(PSFormattingUtils.sibling(node, false)) != LP) {
-            return createWrap(myCustom.ATTRIBUTE_ARGUMENT_WRAP, true);
+            return Wrap.createWrap(myCustom.get(PowerShellCodeStyle.ATTRIBUTE_ARGUMENT_WRAP), true);
         }
         if (PSFormattingUtils.isExpressionInPipelineTail(node)) {
-            return createWrap(myCustom.PIPELINE_TAIL_WRAP, true);
+            return Wrap.createWrap(myCustom.get(PowerShellCodeStyle.PIPELINE_TAIL_WRAP), true);
         }
         return createWrap(DO_NOT_WRAP, false);
     }
